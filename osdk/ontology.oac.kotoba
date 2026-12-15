@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-iso3166-cog
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.cogmarketentrycompliance.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-iso3166-cog")
+  (:iri-base "https://itonami.cloud/ns/cog-market-entry-compliance#")
+
+  (class :cog-market-entry-compliance/FilingProposal
+    (:extends [:kotoba/Resource])
+    (:implements [:cog-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :cog-market-entry-compliance/entityId)
+    (:required [:cog-market-entry-compliance/entityId :cog-market-entry-compliance/proposalType :cog-market-entry-compliance/citedSourceUrl :cog-market-entry-compliance/submittedAt :cog-market-entry-compliance/governorApproved])
+    (:invariant "Every ComplianceGovernorCheck must have passed=true or the FilingProposal.governorApproved must remain false; no check result can be manuall")
+    (:meaning "Enforces that all seven governor checks are HARD and human-unoverridable, grounded in primary Republic of the Congo sources."))
+
+  (class :cog-market-entry-compliance/EvidenceDocument
+    (:extends [:kotoba/Resource])
+    (:implements [:cog-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :cog-market-entry-compliance/entityId)
+    (:required [:cog-market-entry-compliance/entityId :cog-market-entry-compliance/documentType :cog-market-entry-compliance/issuingAuthority :cog-market-entry-compliance/issuedAt :cog-market-entry-compliance/isOnFile])
+    (:invariant "A FilingProposal of type filing/draft or filing/submit must have all four required EvidenceDocument types with isOnFile=true linked via fili")
+    (:meaning "Guarantees that RCCM, NIU, ARMP exclusion-list confirmation, and BOAMP/ARMP registration are all on file before any filing draft or submit."))
+
+  (class :cog-market-entry-compliance/ProcurementTender
+    (:extends [:kotoba/Resource])
+    (:implements [:cog-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :cog-market-entry-compliance/entityId)
+    (:required [:cog-market-entry-compliance/entityId :cog-market-entry-compliance/tenderReference :cog-market-entry-compliance/estimatedValue :cog-market-entry-compliance/statutoryCeiling :cog-market-entry-compliance/ceilingExceeded])
+    (:invariant "FilingProposal.citedSourceUrl must be non-empty and match one of the recognized official source domains for the Republic of the Congo.")
+    (:meaning "Ensures every proposal cites an official source verified against sgg.cg, armp.cg, acpce.cg, or impots.gouv.cg, never an invented one."))
+
+  (class :cog-market-entry-compliance/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:cog-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :cog-market-entry-compliance/entityId)
+    (:required [:cog-market-entry-compliance/entityId :cog-market-entry-compliance/eventKind :cog-market-entry-compliance/recordedAt :cog-market-entry-compliance/checkResult :cog-market-entry-compliance/isImmutable])
+    (:invariant "AuditLedgerEntry.isImmutable must be true for all entries; no property of an existing AuditLedgerEntry may be modified after recordedAt is s")
+    (:meaning "Preserves the append-only nature of the audit ledger as required by the :audit-ledger technology constraint."))
+
+  (class :cog-market-entry-compliance/JurisdictionAssessment
+    (:extends [:kotoba/Resource])
+    (:implements [:cog-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :cog-market-entry-compliance/entityId)
+    (:required [:cog-market-entry-compliance/entityId :cog-market-entry-compliance/foreignEntityName :cog-market-entry-compliance/countryOfOrigin :cog-market-entry-compliance/assessedAt :cog-market-entry-compliance/isEligible])
+    (:invariant "If ProcurementTender.estimatedValue exceeds ProcurementTender.statutoryCeiling, then ceilingExceeded must be true and the associated FilingP")
+    (:meaning "Validates that procurement tender values are checked against the statutory ceiling defined in Décret n° 2009-156 du 20 mai 2009."))
+
+  (class :cog-market-entry-compliance/ComplianceGovernorCheck
+    (:extends [:kotoba/Resource])
+    (:implements [:cog-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :cog-market-entry-compliance/entityId)
+    (:required [:cog-market-entry-compliance/entityId :cog-market-entry-compliance/checkName :cog-market-entry-compliance/checkOrder :cog-market-entry-compliance/executedAt :cog-market-entry-compliance/passed])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A single hard, human-unoverridable governor check execution record within the Market-Entry Compliance Governor pipeline."))
+
+  (relation :cog-market-entry-compliance/filingProposalRequiresEvidence
+    (:from :cog-market-entry-compliance/FilingProposal)
+    (:to :cog-market-entry-compliance/EvidenceDocument)
+    (:foreign-key :cog-market-entry-compliance/entityId))
+
+  (relation :cog-market-entry-compliance/filingProposalForTender
+    (:from :cog-market-entry-compliance/FilingProposal)
+    (:to :cog-market-entry-compliance/ProcurementTender)
+    (:foreign-key :cog-market-entry-compliance/entityId))
+
+  (relation :cog-market-entry-compliance/auditLedgerRecordsProposal
+    (:from :cog-market-entry-compliance/AuditLedgerEntry)
+    (:to :cog-market-entry-compliance/FilingProposal)
+    (:foreign-key :cog-market-entry-compliance/entityId))
+
+  (relation :cog-market-entry-compliance/jurisdictionAssessmentYieldsProposal
+    (:from :cog-market-entry-compliance/JurisdictionAssessment)
+    (:to :cog-market-entry-compliance/FilingProposal)
+    (:foreign-key :cog-market-entry-compliance/entityId))
+
+  (relation :cog-market-entry-compliance/governorCheckAuditsProposal
+    (:from :cog-market-entry-compliance/ComplianceGovernorCheck)
+    (:to :cog-market-entry-compliance/FilingProposal)
+    (:foreign-key :cog-market-entry-compliance/entityId))
+
+  (action :cog-market-entry-compliance/submit-filing-proposal
+    (:target :cog-market-entry-compliance/FilingProposal)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new filing proposal requiring spec-basis citation and triggers the full governor check pipeline."))
+
+  (action :cog-market-entry-compliance/validate-statutory-ceiling
+    (:target :cog-market-entry-compliance/ProcurementTender)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs the flagship statutory ceiling validation check against the Congolese Code des Marchés Publics thresholds."))
+
+  (action :cog-market-entry-compliance/record-audit-entry
+    (:target :cog-market-entry-compliance/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends an immutable entry to the audit ledger capturing a governor decision or state transition."))
+
+  (action :cog-market-entry-compliance/perform-jurisdiction-assessment
+    (:target :cog-market-entry-compliance/JurisdictionAssessment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiates a jurisdiction eligibility assessment for a foreign entity seeking Congolese public-sector participation."))
+
+  (action :cog-market-entry-compliance/confirm-evidence-on-file
+    (:target :cog-market-entry-compliance/EvidenceDocument)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks an evidence document as confirmed on file, satisfying the evidence-checklist completeness governor check."))
+
+)
