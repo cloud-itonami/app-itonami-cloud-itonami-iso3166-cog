@@ -1,11 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { EvidenceDocument } from './EvidenceDocument.js';
-import type { ProcurementTender } from './ProcurementTender.js';
-import type { AuditLedgerEntry } from './AuditLedgerEntry.js';
-import type { JurisdictionAssessment } from './JurisdictionAssessment.js';
-import type { ComplianceGovernorCheck } from './ComplianceGovernorCheck.js';
+import type { Iso3166CogSchemeEntry } from './Iso3166CogSchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,35 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace FilingProposal {
+export namespace Iso3166CogReceipt {
   export type PropertyKeys =
-    | 'citedSourceUrl'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'governorApproved'
-    | 'proposalType'
-    | 'submittedAt'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly auditEntries: $SingleLinkAccessor<AuditLedgerEntry>;
-    readonly governorChecks: $SingleLinkAccessor<ComplianceGovernorCheck>;
-    readonly relatedTenders: ProcurementTender.ObjectSet;
-    readonly requiredEvidenceDocuments: EvidenceDocument.ObjectSet;
-    readonly sourceAssessment: $SingleLinkAccessor<JurisdictionAssessment>;
+    readonly schemeEntry: $SingleLinkAccessor<Iso3166CogSchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CitedSourceUrl'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly citedSourceUrl: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -63,12 +58,6 @@ export namespace FilingProposal {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -81,21 +70,39 @@ export namespace FilingProposal {
     /**
      *   property status: active
      *
-     *   display name: 'GovernorApproved'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly governorApproved: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProposalType'
+     *   display name: 'ReceiptId'
      */
-    readonly proposalType: $PropType['string'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'SubmittedAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly submittedAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RootCid'
+     */
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -108,38 +115,44 @@ export namespace FilingProposal {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<FilingProposal, FilingProposal.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Iso3166CogReceipt, Iso3166CogReceipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof FilingProposal.Props = keyof FilingProposal.Props,
-  > = $Osdk.Instance<FilingProposal, OPTIONS, K>;
+    K extends keyof Iso3166CogReceipt.Props = keyof Iso3166CogReceipt.Props,
+  > = $Osdk.Instance<Iso3166CogReceipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof FilingProposal.Props = keyof FilingProposal.Props,
+    K extends keyof Iso3166CogReceipt.Props = keyof Iso3166CogReceipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface FilingProposal extends $ObjectTypeDefinition {
+export interface Iso3166CogReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'FilingProposal';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Iso3166CogReceipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: FilingProposal.ObjectSet;
-    props: FilingProposal.Props;
-    linksType: FilingProposal.Links;
-    strictProps: FilingProposal.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'FilingProposal';
-    description: 'A proposal for a jurisdiction assessment, filing draft, or filing submit that must cite an official source and pass all governor checks.';
-    displayName: 'Filing Proposal';
+    objectSet: Iso3166CogReceipt.ObjectSet;
+    props: Iso3166CogReceipt.Props;
+    linksType: Iso3166CogReceipt.Links;
+    strictProps: Iso3166CogReceipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Iso3166CogReceipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISO3166-COG.';
+    displayName: 'ISO3166-COG Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -147,28 +160,24 @@ export interface FilingProposal extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      auditEntries: $ObjectMetadata.Link<AuditLedgerEntry, false>;
-      governorChecks: $ObjectMetadata.Link<ComplianceGovernorCheck, false>;
-      relatedTenders: $ObjectMetadata.Link<ProcurementTender, true>;
-      requiredEvidenceDocuments: $ObjectMetadata.Link<EvidenceDocument, true>;
-      sourceAssessment: $ObjectMetadata.Link<JurisdictionAssessment, false>;
+      schemeEntry: $ObjectMetadata.Link<Iso3166CogSchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CitedSourceUrl'
+       *   display name: 'CanonicalTargetId'
        */
-      citedSourceUrl: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,12 +193,6 @@ export interface FilingProposal extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -202,21 +205,39 @@ export interface FilingProposal extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GovernorApproved'
+       *   display name: 'OntologyVerificationState'
        */
-      governorApproved: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProposalType'
+       *   display name: 'ReceiptId'
        */
-      proposalType: $PropertyDef<'string', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SubmittedAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      submittedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RootCid'
+       */
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -229,22 +250,28 @@ export interface FilingProposal extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.FilingProposal';
+    rid: 'ri.Iso3166CogReceipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const FilingProposal = {
+export const Iso3166CogReceipt = {
   type: 'object',
-  apiName: 'FilingProposal',
+  apiName: 'Iso3166CogReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.FilingProposal',
+    rid: 'ri.Iso3166CogReceipt',
   },
-} satisfies FilingProposal & { internalDoNotUseMetadata: { rid: string } } as FilingProposal;
+} satisfies Iso3166CogReceipt & { internalDoNotUseMetadata: { rid: string } } as Iso3166CogReceipt;
